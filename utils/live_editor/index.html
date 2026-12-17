@@ -37,7 +37,21 @@ window.addEventListener('message', event => {
     editor.value = args.value;
     lastArg = lastSent = args.value;
     document.getElementById('holder').appendChild(editor);
-    editor.addEventListener('input', () => { clearTimeout(timer); timer=setTimeout(report,200); });
+    editor.addEventListener('paste', () => {
+      pastePending = true;
+      clearTimeout(timer);
+      timer = setTimeout(() => { pastePending = false; report(); }, 0);
+    });
+    editor.addEventListener('input', () => {
+      clearTimeout(timer);
+      if (pastePending) {
+        pastePending = false;
+        timer = null;
+        report();
+        return;
+      }
+      timer = setTimeout(report, 200);
+    });
     editor.addEventListener('blur', () => { pastePending = false; report(); });
     new ResizeObserver(() => send('streamlit:setFrameHeight',{height:document.body.scrollHeight+8})).observe(editor);
   } else {
