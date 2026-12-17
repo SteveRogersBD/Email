@@ -41,6 +41,8 @@ def _initialize_app() -> None:
         "attachment_mode": "Default resume",
         "send_in_progress": False,
         "editor_revision": 0,
+        "scroll_to_top": False,
+        "scroll_nonce": 0,
     }
     for key, value in defaults.items():
         st.session_state.setdefault(key, value)
