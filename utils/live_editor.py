@@ -18,7 +18,8 @@ def _resolve_live_value(key: str, fallback: str) -> str:
 
 
 def live_text(label: str, value: str, *, key: str, multiline: bool = False) -> str:
+    current = _resolve_live_value(key, value)
     return _input(
-        label=label, value=value, multiline=multiline,
+        label=label, value=current, multiline=multiline,
         key=key, default=value,
     )
