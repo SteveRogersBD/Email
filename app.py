@@ -263,6 +263,9 @@ def render_compose_page() -> None:
         finally:
             st.session_state.send_in_progress = False
 
+    if st.session_state.pop("scroll_to_top", False):
+        scroll_to_top(st.session_state.scroll_nonce)
+
 
 def main() -> None:
     st.set_page_config(page_title="Recruiter Outreach", page_icon="✉️", layout="wide")
