@@ -229,6 +229,8 @@ def render_compose_page() -> None:
             st.session_state.job_title = ""
             st.session_state.editor_revision += 1
             st.session_state.flash_success = f"Email sent successfully. Gmail message ID: {gmail_message_id}"
+            st.session_state.scroll_to_top = True
+            st.session_state.scroll_nonce += 1
             st.rerun()
         except TimeoutError as exc:
             record_outreach(
