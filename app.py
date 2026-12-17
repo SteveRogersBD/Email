@@ -23,6 +23,7 @@ from services.outreach_service import (
 from services.template_service import render_text
 from utils.email_builder import build_email_message
 from utils.live_editor import live_text
+from utils.scroll import scroll_to_top
 from utils.validators import validate_attachment, validate_email
 
 
