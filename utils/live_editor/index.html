@@ -12,9 +12,14 @@ textarea { height:340px; resize:vertical; }
 <body><label id="label" for="editor"></label><div id="holder"></div>
 <script>
 const send = (type, extra={}) => parent.postMessage({isStreamlitMessage:true,type,...extra}, '*');
-let editor, timer, lastSent, initial;
+let editor, timer = null, pastePending = false, lastSent, lastArg;
+const pending = [];
 function report() {
+  clearTimeout(timer);
+  timer = null;
+  if (editor.value === lastSent) return;
   lastSent = editor.value;
+  pending.push(lastSent);
   send('streamlit:setComponentValue', {value:lastSent,dataType:'json'});
 }
 window.addEventListener('message', event => {
@@ -30,13 +35,26 @@ window.addEventListener('message', event => {
     editor = document.createElement(args.multiline ? 'textarea' : 'input');
     editor.id = 'editor';
     editor.value = args.value;
-    initial = lastSent = args.value;
+    lastArg = lastSent = args.value;
     document.getElementById('holder').appendChild(editor);
     editor.addEventListener('input', () => { clearTimeout(timer); timer=setTimeout(report,200); });
-    editor.addEventListener('blur', () => { clearTimeout(timer); if(editor.value!==lastSent) report(); });
+    editor.addEventListener('blur', () => { pastePending = false; report(); });
     new ResizeObserver(() => send('streamlit:setFrameHeight',{height:document.body.scrollHeight+8})).observe(editor);
-  } else if (args.value !== lastSent && args.value !== initial && document.activeElement !== editor) {
-    editor.value = initial = lastSent = args.value;
+  } else {
+    const argChanged = args.value !== lastArg;
+    lastArg = args.value;
+    const pendingIndex = argChanged ? pending.indexOf(args.value) : -1;
+    if (pendingIndex !== -1) {
+      pending.splice(0, pendingIndex + 1);
+    } else if (
+      argChanged &&
+      args.value !== lastSent &&
+      editor.value === lastSent &&
+      timer === null &&
+      document.activeElement !== editor
+    ) {
+      editor.value = lastSent = args.value;
+    }
   }
   send('streamlit:setFrameHeight',{height:document.body.scrollHeight+8});
 });
