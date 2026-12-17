@@ -103,11 +103,7 @@ def render_compose_page() -> None:
     current_id = st.session_state.template_id
     if current_id not in template_options:
         current_id = next(iter(template_options))
-        selected = template_options[current_id]
-        st.session_state.template_id = current_id
-        st.session_state.subject = selected.subject
-        st.session_state.body = selected.body
-        st.session_state.editor_revision += 1
+        _apply_template(current_id, template_options[current_id])
     selected_id = st.selectbox(
         "Template",
         options=list(template_options),
@@ -115,11 +111,7 @@ def render_compose_page() -> None:
         format_func=lambda value: template_options[value].name,
     )
     if selected_id != st.session_state.template_id:
-        st.session_state.editor_revision += 1
-        st.session_state.template_id = selected_id
-        selected = template_options[selected_id]
-        st.session_state.subject = selected.subject
-        st.session_state.body = selected.body
+        _apply_template(selected_id, template_options[selected_id])
 
     st.subheader("Recipient")
     revision = st.session_state.editor_revision
