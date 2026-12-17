@@ -39,3 +39,8 @@ def build_scroll_to_top_html(nonce: int | str = 0) -> str:
 }})();
 </script>
 """
+
+
+def scroll_to_top(nonce: int | str = 0) -> None:
+    """Inject a hidden script frame that scrolls the Streamlit page to the top."""
+    components.html(build_scroll_to_top_html(nonce), height=0)
