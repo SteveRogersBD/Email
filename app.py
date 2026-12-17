@@ -27,6 +27,13 @@ from utils.scroll import scroll_to_top
 from utils.validators import validate_attachment, validate_email
 
 
+def _apply_template(template_id: int, selected) -> None:
+    st.session_state.editor_revision += 1
+    st.session_state.template_id = template_id
+    st.session_state.subject = selected.subject
+    st.session_state.body = selected.body
+
+
 def _initialize_app() -> None:
     init_db()
     seed_starter_templates()
